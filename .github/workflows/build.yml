@@ -1,0 +1,19 @@
+name: build
+on: [push, pull_request]
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build-host && cmake --build build-host && ctest --test-dir build-host --output-on-failure
+  eboot:
+    runs-on: ubuntu-latest
+    container: ghcr.io/pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: psp-cmake -B build && cmake --build build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 15Puzzle
+          path: build/15Puzzle
+          if-no-files-found: error

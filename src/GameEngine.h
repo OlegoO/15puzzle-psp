@@ -1,67 +1,44 @@
 #pragma once
 
-#include <string>
-
-#if defined(_MSC_VER) && (_MSC_VER >= 1400 )
-	// Microsoft visual studio, version 2005 and higher.
-	#define TIXML_SNPRINTF _snprintf_s
-	#define TIXML_SNSCANF  _snscanf_s
-#elif defined(_MSC_VER) && (_MSC_VER >= 1200 )
-	// Microsoft visual studio, version 6 and higher.
-	//#pragma message( "Using _sn* functions." )
-	#define TIXML_SNPRINTF _snprintf
-	#define TIXML_SNSCANF  _snscanf
-#elif defined(__GNUC__) && (__GNUC__ >= 3 )
-	// GCC version 3 and higher.s
-	//#warning( "Using sn* functions." )
-	#define TIXML_SNPRINTF snprintf
-	#define TIXML_SNSCANF  snscanf
-#endif
-
-#define TILE_SMOOTH_MOVE_STEPS (60.0)
-
-using namespace std;
-
-
+// The board and the rules. No PSP or SDL calls here, so it is tested on a computer as well.
 class GameEngine
 {
 public:
+	static constexpr int SLIDE_MS = 120;	// how long a tile slides into its new cell
+	static constexpr int TILE_SIZE = 60;
+
 	struct TileItem
 	{
 		int X;
 		int Y;
-		string JQuadName;
-		int XMoveStep;
-		int YMoveStep;
+		int XOffset;	// pixels left to slide
+		int YOffset;
 	};
 
-private:
-	static int ElapsedSeconds;
-	static time_t StartTime;
-	static int MoveCount;
+	static TileItem Tiles[16];		// 0 is the empty cell
 
-private:
-	static void Init();
-	static void Shuffle();
-	static void StartTimer();
-	static void ResetTimer();
-	
-public:
-	static TileItem Tiles[16];
+	static void NewGame(unsigned seed);
+	static bool Update(int ms);		// moves time and tiles; true when a tile has just stopped
 
-public:
-	static void NewGame();
+	static int GetMoveCount() { return moveCount; }
+	static int GetElapsedSeconds() { return elapsedMs / 1000; }
 
-	static int GetMoveCount();
-	static int GetElapsedSeconds();
+	// The arrow shows where the tile goes, not the empty cell.
+	static bool MoveLeft() { return Move(1, 0); }
+	static bool MoveRight() { return Move(-1, 0); }
+	static bool MoveUp() { return Move(0, 1); }
+	static bool MoveDown() { return Move(0, -1); }
 
-	static void MoveLeftTile();
-	static void MoveRightTile();
-	static void MoveUpTile();
-	static void MoveDownTile();
-
+	static bool IsSliding() { return slideMs > 0; }
 	static bool IsUserWin();
 
-	static void Resume();
-	static void Pause();
+private:
+	static int moveCount;
+	static int elapsedMs;
+	static int slideMs;
+	static int slideTile;
+
+	static void Init();
+	static bool Move(int dx, int dy);
+	static void EndSlide();
 };

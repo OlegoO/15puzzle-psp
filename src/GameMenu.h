@@ -1,45 +1,28 @@
 #pragma once
 
-#include <vector>
 #include <string>
-
-using namespace std;
+#include <vector>
 
 class GameMenu
 {
 private:
-	int selectedElementIndex;
+	int selectedElementIndex = 0;
 
 public:
-	vector<string> MenuItems;
+	std::vector<std::string> MenuItems;
 
-	GameMenu(void)
-	{
-		selectedElementIndex = 0;
-	}
-
-	virtual ~GameMenu(void)
-	{
-	}
-
-	int GetSelectedElementIndex()
+	int GetSelectedElementIndex() const
 	{
 		return selectedElementIndex;
 	}
 
 	void SelectNextElement()
 	{
-		selectedElementIndex++;
-
-		if(MenuItems.size()<=selectedElementIndex)
-			selectedElementIndex = 0;
+		selectedElementIndex = (selectedElementIndex + 1) % (int)MenuItems.size();
 	}
 
 	void SelectPrevElement()
 	{
-		selectedElementIndex--;
-
-		if(selectedElementIndex<0)
-			selectedElementIndex = MenuItems.size() - 1;
+		selectedElementIndex = (selectedElementIndex + (int)MenuItems.size() - 1) % (int)MenuItems.size();
 	}
 };

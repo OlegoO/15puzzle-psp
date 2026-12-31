@@ -2,43 +2,33 @@
 
 #include <string>
 #include <vector>
-using namespace std;
 
-class Resources
+// All texts of one language, UTF-8.
+struct Resources
 {
-public:
-	Resources(void);
-	~Resources(void);
+	std::string languageName;
 
-	static void Init();
+	std::string buttonSelect;
+	std::string buttonMenu;
+	std::string buttonNewGame;
+	std::string buttonPause;
+	std::string buttonExit;
 
-	static const Resources& GetCurrent();
-	static void SetCurrentIndex(int index);
-	static int GetCurrentIndex();
+	std::string mainMenuNewGame;
+	std::string mainMenuAbout;
 
-public:
-	string languageName;
+	std::string pauseMenuContinue;
+	std::string pauseMenuRestart;
+	std::string pauseMenuAbout;
 
-	string buttonSelect;
-	string buttonMenu;
-	string buttonNewGame;
-	vector<string> congratulationStrings;
-	string buttonPause;
+	std::vector<std::string> congratulationStrings;
+	std::vector<std::string> aboutStrings;
 
-	string mainMenuNewGame;
-	string mainMenuRecords;
-	string mainMenuAbout;
+	static const std::vector<Resources> Available;
 
-	string pauseMenuContinue;
-	string pauseMenuRestart;
-	string pauseMenuRecords;
-	string pauseMenuAbout;
-
-	vector<string> aboutStrings;
-	string buttonExit;
+	static const Resources& GetCurrent() { return Available[currentIndex]; }
+	static void SetCurrentIndex(int index) { currentIndex = index; }
 
 private:
 	static int currentIndex;
-public:
-	static vector<Resources> Available;
 };

@@ -1,23 +1,7 @@
-//-------------------------------------------------------------------------------------
-//
-// JGE++ is a hardware accelerated 2D game SDK for PSP/Windows.
-//
-// Licensed under the BSD license, see LICENSE in JGE root for details.
-// 
-// Copyright (c) 2007 James Hui (a.k.a. Dr.Watson) <jhkhui@gmail.com>
-// 
-//-------------------------------------------------------------------------------------
+#pragma once
 
-#ifndef _GAMEAPP_H_
-#define _GAMEAPP_H_
-
-#include <JApp.h>
 #include "GameMenu.h"
-
-class hgeParticleSystem;
-class JTTFont;
-class JResourceManager;
-class JSample;
+#include "Screen.h"
 
 enum GameMode
 {
@@ -30,51 +14,37 @@ enum GameMode
 	GM_About = 6,
 };
 
+extern "C" GameMode gameMode;		// the screen on show; a plain name for tests/e2e.mjs
 
-class GameApp:	public JApp
+class GameApp
 {
-// ResourceManager
-private:
-	JResourceManager* m_pResourceManager;
-	JTTFont* m_pFont;
-	JTTFont* m_pSmallFont;
+public:
+	bool Create();
+	void Destroy();
+	void Update(unsigned pressed, int ms);		// pressed: PSP_CTRL_* bits that went down in this frame
+	void Render();
 
-	JSample* m_pModeTileEffect;
-	//hgeParticleSystem*	m_pMovingParticleSys;
+private:
+	Screen screen;
+	SDL_Texture* logo = nullptr;
+	SDL_Texture* background = nullptr;
+	SDL_Texture* tiles = nullptr;
 
 	GameMenu selectLanguageMenu;
 	GameMenu mainMenu;
 	GameMenu pauseMenu;
 
-	int m_menuOffset;
-	int m_menuDirection;
-	float mTimer;
+	GameMode prevGameMode = GM_MainMenu;
+	int logoMs = 0;
+	int menuMs = 0;
 
-	GameMode CurrentGameMode;
-	GameMode PrevGameMode;
+	bool UpdateMenu(GameMenu& menu, unsigned pressed);
+	void NewGame();
+	void ShowAbout();
 
-
-public:
-	GameApp();
-	virtual ~GameApp();
-	virtual void Create();
-	virtual void Destroy();
-	virtual void Update();
-	virtual void Render();
-	virtual void Pause();
-	virtual void Resume();
-
-
-protected:
-	void RenderLogo();
-	void RenderSelectLanguage();
-	void RenderGameMode();
-	void RenderMenu(GameMenu& menu);
-	void RenderAbout();
+	void RenderButtons(const std::string& cross, const std::string& circle);
+	void RenderMenu(const GameMenu& menu);
+	void RenderGame();
 	void RenderWin();
-
-	void ProcessMenuOffset();
+	void RenderAbout();
 };
-
-#endif
-
